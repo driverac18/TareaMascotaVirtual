@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <random>
 #include <conio.h> 
+#include <fstream>
 
 using namespace std;
 
@@ -194,21 +195,27 @@ switch (estado) {
     gotoxy(2, 10); cout << "1: Comer  2: Jugar  3: Banar  4: Calefaccion   5: Dormir   0: Salir";
 }
 
-int main() {
-    string nombre, genero;
-    int edad, contadorSegundos = 0;
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
-    ocultarCursor();
 
+int main() {
+try {
+    char respuesta; string nombre; int edad, contadorSegundos = 0; // Variables 
+    SetConsoleOutputCP(CP_UTF8); SetConsoleCP(CP_UTF8); ocultarCursor(); // Gotoxy y colores
+    cout << "Desea cargar una mascota existente? (s/n): ";
+    cin >> respuesta; cin.ignore(); // Limpiar el buffer de entrada
+    mascota mascota("Pepe", 5);  //  valores por defecto;
+    Estado estado = NORMAL;
+    if (respuesta == 's' || respuesta == 'S') {
+        ifstream archivo("mascota.txt");
+        abrir_archivo(archivo, mascota);
+    }
+
+    else {
     cout << "Nombre: ";
     getline(cin, nombre);
     cout << "Edad: ";
     cin >> edad;
     cin.ignore(); // Limpiar el buffer de entrada
-
-    mascota mascota(nombre, edad);
-    Estado estado = NORMAL;
+    }
 
     while (true) {
         // CAMBIO AUTOMÁTICO A TRISTE
@@ -246,10 +253,12 @@ int main() {
                     mascota.dormir();
                     estado = DORMIR;
                     break;
-                case '0':
+                case '6':
+                    guardar_archivo(mascota);
                     return 0;
             }
         }
+
         Sleep(1000);
         contadorSegundos++;
         if (contadorSegundos % 5 == 0) {
@@ -267,5 +276,9 @@ int main() {
             mascota.edad++;
         }
     }
+}
+catch (const exception& e) {
+    cerr << "Error: " << e.what() << endl;
+}
 return 0;
 }
