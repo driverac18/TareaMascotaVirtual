@@ -99,6 +99,53 @@ public:
     }
 };
 
+ifstream &operator >>(ifstream& archivo, mascota& miMascota) { 
+    string linea;
+    while (getline(archivo, linea)) {
+        if (linea.find("Nombre: ") == 0) {
+            miMascota.nombre = linea.substr(8);
+        } else if (linea.find("Edad: ") == 0) {
+            miMascota.edad = stoi(linea.substr(6));
+        } else if (linea.find("Hambre: ") == 0) {
+            miMascota.hambre = stoi(linea.substr(8));
+        } else if (linea.find("Felicidad: ") == 0) {
+            miMascota.felicidad = stoi(linea.substr(11));
+        } else if (linea.find("Temperatura: ") == 0) {
+            miMascota.temperatura = stod(linea.substr(13));
+        } else if (linea.find("Suciedad: ") == 0) {
+            miMascota.suciedad = (linea.substr(11) == "Sucio");
+        } else if (linea.find("Energia: ") == 0) {
+            miMascota.energia = stoi(linea.substr(9));
+        }
+    }
+    return archivo;
+}
+
+void abrir_archivo(ifstream& archivo, mascota& miMascota) {
+    if (archivo.is_open()) {
+        archivo >> miMascota; // Usamos el operador de extracción sobrecargado para cargar los datos
+        archivo.close();
+    } else {
+        cout << "No se pudo abrir el archivo para cargar." << endl;
+    }
+}
+
+void guardar_archivo(mascota& miMascota) {
+    ofstream archivo("mascota.txt");
+    if (archivo.is_open()) {
+        archivo << "Nombre: " << miMascota.nombre << endl;
+        archivo << "Edad: " << miMascota.edad << endl;
+        archivo << "Hambre: " << miMascota.hambre << endl;
+        archivo << "Felicidad: " << miMascota.felicidad << endl;
+        archivo << "Temperatura: " << miMascota.temperatura << endl;
+        archivo << "Suciedad: " << (miMascota.suciedad ? "Sucio" : "Limpio") << endl;
+        archivo << "Energia: " << miMascota.energia << endl;
+        archivo.close();
+    } else {
+        cout << "No se pudo abrir el archivo para guardar." << endl;
+    }
+}
+
 void dibujarInterfaz(mascota& miMascota, Estado estado) {
     system("cls");
     string cara;
